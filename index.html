@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Secure iPhone Setup</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #000000;
+      --card: #1c1c1e;
+      --border: rgba(84, 84, 88, 0.55);
+      --text: #ffffff;
+      --muted: #98989f;
+      --accent: #0a84ff;
+      --accent-bg: #0a84ff;
+      --tint-bg: rgba(10, 132, 255, 0.16);
+      --code-bg: #2c2c2e;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f2f2f7;
+        --card: #ffffff;
+        --border: rgba(60, 60, 67, 0.18);
+        --text: #000000;
+        --muted: #6c6c70;
+        --accent: #007aff;
+        --accent-bg: #007aff;
+        --tint-bg: rgba(0, 122, 255, 0.12);
+        --code-bg: #f2f2f7;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px calc(48px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin: 0 0 6px;
+    }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin: 0 0 22px; }
+    section {
+      background: var(--card);
+      border: 0;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 0 0 12px;
+      padding-bottom: 10px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .group { margin-top: 16px; }
+    .group:first-of-type { margin-top: 0; }
+    .group-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 0 0 6px;
+    }
+    .item {
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .title { font-weight: 600; font-size: 0.97rem; }
+    .desc { font-size: 0.87rem; color: var(--muted); margin-top: 4px; }
+    .desc strong { color: var(--text); }
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-left: 10px;
+      border-left: 2px solid var(--border);
+    }
+    .note[hidden] { display: none; }
+    .steps {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+    .steps strong { color: var(--text); }
+    .steps > li { margin: 8px 0; }
+    .steps > li:last-child { margin-bottom: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--tint-bg);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.15s ease;
+    }
+    .btn:active { opacity: 0.7; }
+    .btn-primary {
+      background: var(--accent-bg);
+      color: #ffffff;
+    }
+    .btn code {
+      background: rgba(120, 120, 128, 0.16);
+      border-color: transparent;
+      color: inherit;
+    }
+    .btn-primary code {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .btn[hidden] { display: none; }
+    .btn[aria-busy="true"] { opacity: 0.65; cursor: progress; }
+    .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82em;
+      background: var(--code-bg);
+      border: 0.5px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 5px;
+      word-break: break-all;
+    }
+    .warn {
+      background: rgba(255, 159, 10, 0.14);
+      border: 0.5px solid rgba(255, 159, 10, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 8px;
+    }
+    table.guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.guide-table.matrix-table {
+      min-width: 500px;
+    }
+    .guide-table th,
+    .guide-table td {
+      padding: 10px 8px;
+      border-bottom: 0.5px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .guide-table thead th {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 0.5px solid var(--border);
+    }
+    .guide-table tbody tr:last-child th,
+    .guide-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .guide-table th[scope="row"] {
+      font-weight: 600;
+      color: var(--text);
+      width: 28%;
+    }
+    .guide-table tr.group-row th {
+      padding: 10px 8px 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--code-bg);
+    }
+    .guide-table .cell-desc {
+      color: var(--muted);
+    }
+    .guide-table .cell-desc strong {
+      color: var(--text);
+    }
+    .guide-table .col-action {
+      width: 1%;
+      white-space: nowrap;
+    }
+    .guide-table .actions {
+      margin-top: 0;
+    }
+    .guide-table .cell-desc + .actions,
+    .guide-table .note {
+      margin-top: 8px;
+    }
+    .guide-table code {
+      word-break: normal;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Secure iPhone Setup</h1>
+    <p class="subtitle">Ordered chronologically for zero-backtracking setup. Open in <strong>Safari</strong> so profiles, userscripts, App Store, and shortcuts links work natively.</p>
+
+    <div id="placeholder-warn" class="warn" hidden>
+      Repo placeholder or local <code>file://</code> context detected. Open via HTTPS (e.g., <code>https://raw.githack.com/<USER>/<REPO>/main/index.html</code>) with your GitHub username and repo name so profile and script downloads work properly.
+    </div>
+
+    <section>
+      <h2>0. Pre-Flight</h2>
+      <div class="item">
+        <div class="title">Create 1-Action Shortcut: <code>Open Setting</code></div>
+        <div class="desc">Enables every Settings deep-link and fallback profile button below (iOS Safari blocks direct <code>prefs:</code> links).</div>
+        <ol class="steps">
+          <li>
+            Tap <strong>Copy Name</strong> first, then tap <strong>New Shortcut</strong>:
+            <div class="actions">
+              <button class="btn" type="button" data-copy="Open Setting">Copy Name</button>
+              <a class="btn btn-primary" href="shortcuts://create-shortcut">New Shortcut</a>
+            </div>
+          </li>
+          <li>In Shortcuts: paste/rename it to <code>Open Setting</code> → add <strong>Open URLs</strong> → set URL to <strong>Shortcut Input</strong>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. Internet Security</h2>
+      <div class="item">
+        <div class="title">Encrypted DNS (<code>dns.adguard-dns.com</code>)</div>
+        <ol class="steps">
+          <li>
+            Download the configuration profile:
+            <div class="actions">
+              <a class="btn btn-primary" data-mobileconfig="dns-adguard.mobileconfig" href="#">Install <code>dns-adguard.mobileconfig</code></a>
+              <a class="btn" data-shortcut-profile="dns-adguard.mobileconfig" href="#" hidden>Via Shortcut</a>
+            </div>
+            <div class="note" data-shortcut-profile-note="dns-adguard.mobileconfig" hidden>If Safari saves the file to Downloads instead of prompting to install, tap <strong>Via Shortcut</strong> above.</div>
+          </li>
+          <li>
+            Open <strong>VPN & Device Management</strong> and install the <strong>AdGuard DNS</strong> profile:
+            <div class="actions">
+              <a class="btn" data-shortcut="prefs:root=General&path=ManagedConfigurationList" href="#">Open VPN & Device Management</a>
+            </div>
+          </li>
+          <li>
+            Open <strong>DNS Settings</strong> and select <strong>AdGuard DNS</strong>:
+            <div class="actions">
+              <a class="btn" data-shortcut="prefs:root=General&path=ManagedConfigurationList/DNS" href="#">Open DNS Settings</a>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Apps & Initialization (App Store)</h2>
+      <div class="table-wrap">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">App</th>
+              <th scope="col">Setup</th>
+              <th scope="col" class="col-action">Install</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><th colspan="3" scope="colgroup">Security & Passwords</th></tr>
+            <tr>
+              <th scope="row">Bitwarden</th>
+              <td class="cell-desc">
+                Open Bitwarden and sign in or create your vault.
+              </td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://apps.apple.com/app/id1137397744">App Store</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Cryptomator</th>
+              <td class="cell-desc">
+                Open <strong>Files</strong> → <code>Browse → … → Edit</code> → enable <strong>Cryptomator</strong>, and add/connect your vault.
+              </td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://apps.apple.com/app/id1560822163">App Store</a>
+              </td>
+            </tr>
+
+            <tr class="group-row"><th colspan="3" scope="colgroup">Safari Extensions</th></tr>
+            <tr>
+              <th scope="row">wBlock</th>
+              <td class="cell-desc">
+                Open once after installing to sync/enable filter lists (e.g., iCloud Sync) and tap <strong>Apply Changes</strong>.
+              </td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://apps.apple.com/app/id6746388723">App Store</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Userscripts</th>
+              <td class="cell-desc">
+                Open once after installing to initialize its default scripts directory in <strong>Files</strong>.
+              </td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://apps.apple.com/app/id1463298887">App Store</a>
+              </td>
+            </tr>
+
+            <tr class="group-row"><th colspan="3" scope="colgroup">Isolated Browser</th></tr>
+            <tr>
+              <th scope="row">Brave</th>
+              <td class="cell-desc">
+                Open Brave → <code>Settings → Search Engines</code> → set to <strong>DuckDuckGo</strong>.
+              </td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://apps.apple.com/app/id1052879175">App Store</a>
+              </td>
+            </tr>
+
+            <tr class="group-row"><th colspan="3" scope="colgroup">Productivity & File Transfer</th></tr>
+            <tr>
+              <th scope="row">Obsidian</th>
+              <td class="cell-desc">—</td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://apps.apple.com/app/id1557175442">App Store</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">ONLYOFFICE</th>
+              <td class="cell-desc">—</td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://apps.apple.com/app/id944896972">App Store</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Collabora Office</th>
+              <td class="cell-desc">—</td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://apps.apple.com/app/id1440482071">App Store</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Send Anywhere</th>
+              <td class="cell-desc">—</td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://apps.apple.com/app/id596642855">App Store</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. iOS Settings</h2>
+      <div class="table-wrap">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Setting</th>
+              <th scope="col">Target Value</th>
+              <th scope="col" class="col-action">Open</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">iCloud Drive</th>
+              <td class="cell-desc"><strong>ON</strong> (under <code>Saved to iCloud</code>)</td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="prefs:root=APPLE_ACCOUNT&path=ICLOUD_SERVICE/com.apple.Dataclass.Ubiquity" href="#">Open iCloud Drive</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">iCloud Photos: Sync this iPhone</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+              <td class="col-action" rowspan="2">
+                <a class="btn btn-primary" data-shortcut="prefs:root=APPLE_ACCOUNT&path=ICLOUD_SERVICE/com.apple.Dataclass.CloudPhotos" href="#">Open iCloud Photos</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">iCloud Photos: Shared Albums</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">iCloud Backup: Back Up This iPhone</th>
+              <td class="cell-desc"><strong>ON</strong></td>
+              <td class="col-action" rowspan="2">
+                <a class="btn btn-primary" data-shortcut="prefs:root=APPLE_ACCOUNT&path=ICLOUD_SERVICE/BACKUP" href="#">Open iCloud Backup</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">iCloud Backup: Photo Library</th>
+              <td class="cell-desc">
+                <strong>OFF</strong> (under <code>All Device Backups → [This iPhone]</code>)
+                <div class="note">Fresh iPhone: tap <strong>Back Up Now</strong> before adding photos so <code>[This iPhone]</code> appears.</div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Advanced Data Protection (ADP)</th>
+              <td class="cell-desc"><strong>ON</strong> — save your recovery key in <strong>Bitwarden</strong></td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="prefs:root=APPLE_ACCOUNT&path=ICLOUD_SERVICE/ICLOUD_ADP_SPECIFIER_NAME" href="#">Open ADP</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">iCloud Private Relay</th>
+              <td class="cell-desc">
+                <strong>ON</strong> (requires an <strong>iCloud+</strong> subscription)
+              </td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="prefs:root=APPLE_ACCOUNT&path=ICLOUD_SERVICE/INTERNET_PRIVACY" href="#">Open Private Relay</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Safari Search Engine</th>
+              <td class="cell-desc"><strong>DuckDuckGo</strong></td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="prefs:root=SAFARI&path=SEARCH_ENGINE_SETTING" href="#">Open Search Engine</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Safari Core Security</th>
+              <td class="cell-desc"><strong>Not Secure Connection Warning: ON</strong></td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="prefs:root=SAFARI#WARN_ABOUT_INSECURE_CONNECTIONS" href="#">Open Security Warning</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Safari Core Privacy</th>
+              <td class="cell-desc"><strong>Advanced Tracking and Fingerprinting Protection: All Browsing</strong></td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="prefs:root=SAFARI&path=ADVANCED" href="#">Open Safari Advanced</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Safari Extensions (<code>wBlock</code> & <code>Userscripts</code>)</div>
+        <div class="actions">
+          <a class="btn btn-primary" data-shortcut="settings-navigation://com.apple.Settings.Apps/com.apple.mobilesafari/WEB_EXTENSIONS" href="#">Open Extensions</a>
+        </div>
+        <div class="table-wrap">
+          <table class="guide-table matrix-table">
+            <thead>
+              <tr>
+                <th scope="col">Extension</th>
+                <th scope="col">State</th>
+                <th scope="col">Private Browsing</th>
+                <th scope="col">Other Websites</th>
+                <th scope="col">Site Exceptions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">wBlock Content Blockers</th>
+                <td><strong>ON</strong></td>
+                <td><strong>ON</strong></td>
+                <td class="cell-desc">—</td>
+                <td class="cell-desc">—</td>
+              </tr>
+              <tr>
+                <th scope="row">wBlock Scripts (Blacklist)</th>
+                <td><strong>ON</strong></td>
+                <td><strong>ON</strong></td>
+                <td><strong>Allow</strong></td>
+                <td class="cell-desc">High-security risk websites (e.g., banks): <strong>Deny</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Userscripts (Whitelist)</th>
+                <td><strong>ON</strong></td>
+                <td><strong>ON</strong></td>
+                <td><strong>Deny</strong></td>
+                <td class="cell-desc">Trusted debug / low-security risk websites: <strong>Allow</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Hardware Keyboard (Modifier Keys)</div>
+        <div class="actions">
+          <a class="btn btn-primary" data-shortcut="prefs:root=General&path=Keyboard/Hardware%20Keyboard" href="#">Open Hardware Keyboard</a>
+        </div>
+        <div class="note">Connect your external keyboard first (otherwise <strong>Hardware Keyboard</strong> is hidden), then tap <strong>Modifier Keys</strong>. iOS labels <code>Fn</code> as <strong>Globe</strong>.</div>
+        <div class="table-wrap">
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th scope="col">Physical Key</th>
+                <th scope="col">Target Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>Globe</code> (<code>Fn</code>)</th>
+                <td><strong>Command (⌘)</strong></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>Command (⌘)</code></th>
+                <td><strong>Option (⌥)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Apple Intelligence</h2>
+      <div class="table-wrap">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Setting</th>
+              <th scope="col">Target Value</th>
+              <th scope="col" class="col-action">Open</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><th colspan="3" scope="colgroup">Siri</th></tr>
+            <tr>
+              <th scope="row">Automatic Visual Lookup</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+              <td class="col-action" rowspan="7">
+                <a class="btn btn-primary" data-shortcut="prefs:root=SIRI" href="#">Open Siri</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Excluded Apps</th>
+              <td class="cell-desc"><strong>Bitwarden</strong>, <strong>Cryptomator</strong>, <strong>Obsidian</strong>, <strong>Brave</strong>, <strong>Mail</strong>, <strong>Messages</strong>, <strong>Notes</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">ChatGPT</th>
+              <td class="cell-desc"><code>Extensions → ChatGPT → Use Extension</code> / <code>ChatGPT → Use ChatGPT</code>: <strong>OFF</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">ChatGPT: Setup Prompts</th>
+              <td class="cell-desc"><strong>OFF</strong> (if <code>Use Siri Classic</code>)</td>
+            </tr>
+            <tr>
+              <th scope="row">Assistant State</th>
+              <td class="cell-desc"><strong>Turn Off Siri</strong> (or <strong>Use Siri Classic</strong>)</td>
+            </tr>
+            <tr>
+              <th scope="row">Requests</th>
+              <td class="cell-desc"><strong>Off</strong>, <code>Press Side Button for Siri</code>: <strong>OFF</strong> (if <code>Use Siri Classic</code>)</td>
+            </tr>
+            <tr>
+              <th scope="row">Allow Siri When Locked</th>
+              <td class="cell-desc"><strong>OFF</strong> (if <code>Use Siri Classic</code>)</td>
+            </tr>
+            <tr>
+              <th scope="row">Content & Privacy Restrictions</th>
+              <td class="cell-desc"><strong>ON</strong></td>
+              <td class="col-action" rowspan="3">
+                <a class="btn btn-primary" data-shortcut="prefs:root=SCREEN_TIME&path=CONTENT_PRIVACY" href="#">Open Restrictions</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Siri Capabilities</th>
+              <td class="cell-desc"><code>Siri</code>: <strong>Block</strong> (<strong>Writing Assistance</strong>, <strong>Image Creation</strong>, <strong>Extensions</strong>, <strong>Broad World Knowledge</strong>, <strong>Math Assistance</strong>, <strong>Web Content Search</strong>)</td>
+            </tr>
+            <tr>
+              <th scope="row">Allowed Siri Version</th>
+              <td class="cell-desc"><code>Siri</code>: <strong>Don't Allow Siri</strong> (or <strong>Siri (Classic Version)</strong>)</td>
+            </tr>
+
+            <tr class="group-row"><th colspan="3" scope="colgroup">Telemetry</th></tr>
+            <tr>
+              <th scope="row">Analytics: Improve Siri</th>
+              <td class="cell-desc"><code>Improve Siri & Apple Intelligence</code> / <code>Improve Siri & Dictation</code>: <strong>OFF</strong></td>
+              <td class="col-action" rowspan="2">
+                <a class="btn btn-primary" data-shortcut="prefs:root=Privacy&path=PROBLEM_REPORTING" href="#">Open Analytics</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Analytics: Share iPhone Analytics</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+            </tr>
+
+            <tr class="group-row"><th colspan="3" scope="colgroup">System & App AI Toggles</th></tr>
+            <tr>
+              <th scope="row">Search: Show Related Content</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="settings-navigation://com.apple.Settings.Search" href="#">Open Search</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Notifications: Summarize Notifications</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+              <td class="col-action" rowspan="2">
+                <a class="btn btn-primary" data-shortcut="prefs:root=NOTIFICATIONS_ID" href="#">Open Notifications</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Notifications: Prioritize Notifications</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">Camera Control: Launch Visual Intelligence</th>
+              <td class="cell-desc"><strong>OFF</strong> (<code>Camera Control</code>)</td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="prefs:root=CAMERA" href="#">Open Camera</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Action Button: Visual Intelligence</th>
+              <td class="cell-desc"><strong>Unassigned</strong></td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="prefs:root=ACTION_BUTTON" href="#">Open Action Button</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Lock Screen: Visual Intelligence</th>
+              <td class="cell-desc"><strong>Removed</strong></td>
+              <td class="col-action"></td>
+            </tr>
+            <tr>
+              <th scope="row">Mail: Summarize Message Previews</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+              <td class="col-action" rowspan="2">
+                <a class="btn btn-primary" data-shortcut="settings-navigation://com.apple.Settings.Apps/com.apple.mobilemail" href="#">Open Mail</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Mail: Personalize Smart Replies</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">Messages: Summarize Messages</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+              <td class="col-action" rowspan="2">
+                <a class="btn btn-primary" data-shortcut="settings-navigation://com.apple.Settings.Apps/com.apple.MobileSMS" href="#">Open Messages</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Messages: Suggested Actions</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">Phone: Suggestions in Voicemail</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="settings-navigation://com.apple.Settings.Apps/com.apple.mobilephone" href="#">Open Phone</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Photos: Enhanced Visual Search</th>
+              <td class="cell-desc"><strong>OFF</strong></td>
+              <td class="col-action">
+                <a class="btn btn-primary" data-shortcut="settings-navigation://com.apple.Settings.Apps/com.apple.mobileslideshow" href="#">Open Photos</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Translate: On-Device Translation</th>
+              <td class="cell-desc"><strong>Always</strong></td>
+              <td class="col-action" rowspan="2">
+                <a class="btn btn-primary" data-shortcut="settings-navigation://com.apple.Settings.Apps/com.apple.Translate" href="#">Open Translate</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Safari Developer Tools</h2>
+      <div class="item">
+        <div class="title">Install <code>vconsole.user.js</code></div>
+        <ol class="steps">
+          <li>
+            Open <code>vconsole.user.js</code> in Safari:
+            <div class="actions">
+              <a class="btn btn-primary" data-file-open="vconsole.user.js" href="#" target="_blank" rel="noopener">Open <code>vconsole.user.js</code></a>
+            </div>
+          </li>
+          <li>In that Safari tab, tap <strong>Page Menu → Userscripts</strong>.</li>
+          <li>Tap <strong>Tap to Install → Install</strong>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>6. Web Apps</h2>
+      <div class="table-wrap">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Web App</th>
+              <th scope="col">Setup</th>
+              <th scope="col" class="col-action">Open</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Google Maps</th>
+              <td class="cell-desc">
+                Open in Safari → tap <strong>Share → Add to Home Screen</strong> (ensure <strong>Open as Web App</strong> is enabled)
+              </td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://maps.google.com" target="_blank" rel="noopener">Open Google Maps</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Z.ai (<code>chat.z.ai</code>)</th>
+              <td class="cell-desc">
+                Open in Safari → tap <strong>Share → Add to Home Screen</strong> (ensure <strong>Open as Web App</strong> is enabled).
+              </td>
+              <td class="col-action">
+                <a class="btn btn-primary" href="https://chat.z.ai" target="_blank" rel="noopener">Open <code>chat.z.ai</code></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>7. Home Screen Shortcut</h2>
+      <div class="item">
+        <div class="title">Quick Toggle for AdGuard DNS</div>
+        <ol class="steps">
+          <li>
+            Tap <strong>Copy URL</strong> first, then tap <strong>New Shortcut</strong>:
+            <div class="actions">
+              <button class="btn" type="button" data-copy="prefs:root=General&path=ManagedConfigurationList/DNS">Copy URL</button>
+              <a class="btn btn-primary" href="shortcuts://create-shortcut">New Shortcut</a>
+            </div>
+          </li>
+          <li>In Shortcuts: rename it <code>DNS</code> → add <strong>Open URLs</strong> → paste the copied URL → tap <strong>Share → Add to Home Screen</strong>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>8. Ongoing Usage Habits</h2>
+      <div class="table-wrap">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Situation</th>
+              <th scope="col">Habit / Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">High-Security Websites in Safari</th>
+              <td class="cell-desc">On banking or sensitive sites where iCloud Private Relay breaks login/fraud checks: open <strong>Safari → Page Menu</strong> and tap <strong>Show IP Address</strong>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Encrypted Office Files</th>
+              <td class="cell-desc">Unlock your vault in <strong>Cryptomator</strong> (or inside <strong>Files</strong>) before opening or saving encrypted documents in <strong>Collabora Office</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const SHORTCUT_NAME = "Open Setting";
+      const FALLBACK_REPO = "<USER>/<REPO>/main";
+
+      const parts = decodeURIComponent(location.pathname).split("/").filter(Boolean);
+      let repoRef = FALLBACK_REPO;
+      let isHostedRelative = false;
+
+      if (/githack\.com$/i.test(location.hostname) && parts.length >= 3) {
+        repoRef = `${parts[0]}/${parts[1]}/${parts[2]}`;
+        isHostedRelative = !repoRef.includes("<USER>") && !repoRef.includes("<REPO>");
+      } else if (/jsdelivr\.net$/i.test(location.hostname) && parts[0] === "gh" && parts.length >= 3) {
+        const [repo, branch = "main"] = parts[2].split("@");
+        repoRef = `${parts[1]}/${repo}/${branch}`;
+        isHostedRelative = !repoRef.includes("<USER>") && !repoRef.includes("<REPO>");
+      } else if (location.protocol !== "file:" && !/github\.com$/i.test(location.hostname)) {
+        isHostedRelative = true;
+      }
+
+      const hasPlaceholder = repoRef.includes("<USER>") || repoRef.includes("<REPO>");
+      if (!isHostedRelative) {
+        document.getElementById("placeholder-warn").hidden = false;
+      }
+
+      const resolveAssetUrl = (filename) => {
+        if (isHostedRelative || location.protocol === "file:") {
+          return new URL(filename, location.href).href;
+        }
+        return `https://raw.githubusercontent.com/${repoRef}/${filename}`;
+      };
+
+      const disableAssetLink = (el) => {
+        el.href = "#";
+        el.setAttribute("aria-disabled", "true");
+        el.dataset.disabled = "1";
+      };
+
+      const makeShortcutHref = (scheme) =>
+        `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT_NAME)}&input=text&text=${encodeURIComponent(scheme)}`;
+
+      const toBase64 = (text) => {
+        const bytes = new TextEncoder().encode(text);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(bin);
+      };
+
+      // Wire .user.js open links
+      document.querySelectorAll("[data-file-open]").forEach((el) => {
+        if (!isHostedRelative && hasPlaceholder) {
+          disableAssetLink(el);
+          return;
+        }
+        el.href = resolveAssetUrl(el.getAttribute("data-file-open"));
+      });
+
+      // Wire .user.js download links with Blob fetch + pending guard
+      document.querySelectorAll("[data-file-download]").forEach((el) => {
+        if (!isHostedRelative && hasPlaceholder) {
+          disableAssetLink(el);
+          return;
+        }
+        const file = el.getAttribute("data-file-download");
+        const url = resolveAssetUrl(file);
+        el.href = url;
+        el.download = file;
+
+        if (!isHostedRelative) return;
+
+        el.setAttribute("aria-busy", "true");
+        el.dataset.pending = "1";
+
+        fetch(url)
+          .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))))
+          .then((text) => {
+            const blob = new Blob([text], { type: "application/octet-stream" });
+            el.href = URL.createObjectURL(blob);
+          })
+          .catch(() => {
+            el.href = url;
+          })
+          .finally(() => {
+            delete el.dataset.pending;
+            el.removeAttribute("aria-busy");
+          });
+      });
+
+      // Wire .mobileconfig links via application/x-apple-aspen-config Blob + Shortcut fallback
+      document.querySelectorAll("[data-mobileconfig]").forEach((el) => {
+        if (!isHostedRelative && hasPlaceholder) {
+          disableAssetLink(el);
+          return;
+        }
+        const file = el.getAttribute("data-mobileconfig");
+        const fallbackBtn = document.querySelector(`[data-shortcut-profile="${file}"]`);
+        const fallbackNote = document.querySelector(`[data-shortcut-profile-note="${file}"]`);
+        const url = resolveAssetUrl(file);
+        el.download = file;
+
+        if (!isHostedRelative) {
+          el.href = url;
+          return;
+        }
+
+        el.setAttribute("aria-busy", "true");
+        el.dataset.pending = "1";
+        el.href = "#";
+
+        fetch(url)
+          .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))))
+          .then((xml) => {
+            const blob = new Blob([xml], { type: "application/x-apple-aspen-config" });
+            el.href = URL.createObjectURL(blob);
+
+            if (fallbackBtn) {
+              const dataUri = `data:application/x-apple-aspen-config;base64,${toBase64(xml)}`;
+              fallbackBtn.href = makeShortcutHref(dataUri);
+              fallbackBtn.hidden = false;
+              if (fallbackNote) fallbackNote.hidden = false;
+            }
+          })
+          .catch(() => {
+            el.href = url;
+          })
+          .finally(() => {
+            delete el.dataset.pending;
+            el.removeAttribute("aria-busy");
+          });
+      });
+
+      document.querySelectorAll("[data-shortcut]").forEach((el) => {
+        el.href = makeShortcutHref(el.getAttribute("data-shortcut"));
+      });
+
+      document.addEventListener("click", async (e) => {
+        if (e.target.closest("[data-pending], [data-disabled]")) {
+          e.preventDefault();
+          return;
+        }
+        const btn = e.target.closest("[data-copy]");
+        if (!btn) return;
+        const val = btn.getAttribute("data-copy");
+        try {
+          await navigator.clipboard.writeText(val);
+          const orig = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(() => { btn.textContent = orig; }, 1200);
+        } catch {
+          prompt("Copy value:", val);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
